@@ -18,16 +18,12 @@ namespace OtusTest3.Core.Services
         }
         public async Task<(int total, int completed, int active, DateTime generatedAt)>  GetUserStats(Guid userId, CancellationToken ct)
         {
-            int total = 0;
-            int completed = 0;
-            int active = 0;
-            DateTime generatedAt;
-            List<ToDoItem> items = (List<ToDoItem>)await _iToDoRepository.GetActiveByUserId(userId, ct);
-            total = items.Count();
-            items = (List<ToDoItem>)await _iToDoRepository.GetActiveByUserId(userId, ct);
-            active = items.Count;
-            completed = total - active;
-            generatedAt = DateTime.UtcNow;
+            // Берём все задачи пользователя (и активные, и завершённые)
+            var items = await _iToDoRepository.GetAllByUserId(userId, ct);
+            int total = items.Count;
+            int completed = items.Count(i => i.State == ToDoItemState.Completed);
+            int active = total - completed;
+            DateTime generatedAt = DateTime.UtcNow;
             return (total, completed, active, generatedAt);
         }
     }

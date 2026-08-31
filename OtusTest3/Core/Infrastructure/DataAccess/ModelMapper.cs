@@ -47,8 +47,9 @@ namespace OtusTest3.Core.Infrastructure.DataAccess
                 State = (ToDoItemState)model.State,
                 StateChangedAt = model.StateChangedAt,
                 Deadline = model.DeadLine,
-                User = MapFromModel(model.User),
-                List = MapFromModel(model.List)
+                // Связь может отсутствовать (задача «без списка») — не падаем, а отдаём null
+                User = model.User is null ? null : MapFromModel(model.User),
+                List = model.List is null ? null : MapFromModel(model.List)
             };
         }
 
@@ -65,8 +66,13 @@ namespace OtusTest3.Core.Infrastructure.DataAccess
                 State = entity.State,   // ПОПРАВКА: одно преобразование
                 StateChangedAt = entity.StateChangedAt,
                 DeadLine = entity.Deadline,
-                User = MapToModel(entity.User),
-                List = MapToModel(entity.List)
+                // Внешние ключи обязательно проставляем явно — LinqToDB при InsertAsync
+                // не выводит FK из навигационных свойств, иначе в БД уходили бы Guid.Empty/null
+                // и нарушался бы констрейнт fk_todoitem_user / fk_todoitem_list.
+                UserId = entity.User?.UserId ?? Guid.Empty,
+                ListId = entity.List?.Id,
+                User = entity.User is null ? null : MapToModel(entity.User),
+                List = entity.List is null ? null : MapToModel(entity.List)
             };
         }
 
@@ -81,7 +87,7 @@ namespace OtusTest3.Core.Infrastructure.DataAccess
                 Name = model.Name,
                 CreatedAt = model.CreatedAt,
                 UserId = model.UserId,
-                User = MapFromModel(model.User)
+                User = model.User is null ? null : MapFromModel(model.User)
             };
         }
 
@@ -96,7 +102,7 @@ namespace OtusTest3.Core.Infrastructure.DataAccess
                 Name = entity.Name,
                 CreatedAt = entity.CreatedAt,
                 UserId = entity.UserId,
-                User = MapToModel(entity.User)
+                User = entity.User is null ? null : MapToModel(entity.User)
             };
         }
     }

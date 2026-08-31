@@ -34,6 +34,7 @@ namespace OtusTest3.Core.Services
                 User = user,
                 Name = name,
                 List = list,
+                CreatedAt = DateTime.UtcNow,
                 Deadline = deadLine == DateTime.MaxValue
         ? null
         : deadLine,
@@ -46,11 +47,11 @@ namespace OtusTest3.Core.Services
         }
         public async Task<IReadOnlyList<ToDoItem>> GetAllByUserIdAsync(Guid userId, CancellationToken ct)
         {
-            return await _iToDoRepository.GetActiveByUserId(userId, ct);
+            return await _iToDoRepository.GetAllByUserId(userId, ct);
         }
         public async Task<IReadOnlyList<ToDoItem>> GetActiveByUserIdAsync(Guid userId, CancellationToken ct)
         {
-            return await _iToDoRepository.GetAllByUserId(userId, ct); 
+            return await _iToDoRepository.GetActiveByUserId(userId, ct);
         }
         public async Task MarkCompletedAsync(Guid id, CancellationToken ct)
         {
